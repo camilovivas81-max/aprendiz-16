@@ -22,13 +22,24 @@ public class SimuladorUtilidadesService {
     }
 
     private void validarSolicitud(UtilidadRequest request) {
-        if (request == null || request.getValores() == null || request.getValores().isEmpty()) {
+        if (request == null) {
+            throw new SolicitudInvalidaException("La solicitud no puede ser nula.");
+        }
+        if (request.getRutaProveedor() != null
+                && !request.getRutaProveedor().isBlank()
+                && !request.getRutaProveedor().startsWith("/")) {
+            throw new SolicitudInvalidaException("La ruta del proveedor debe iniciar con '/'.");
+        }
+        if (request.getValores() == null || request.getValores().isEmpty()) {
             throw new SolicitudInvalidaException("La lista de valores es obligatoria y no puede estar vacia.");
         }
         for (BigDecimal valor : request.getValores()) {
             if (valor == null) {
                 throw new SolicitudInvalidaException("Ningun valor de la lista puede ser nulo.");
             }
+        }
+        if (request.getObjetivo() != null && request.getObjetivo().compareTo(BigDecimal.ZERO) < 0) {
+            throw new SolicitudInvalidaException("El objetivo no puede ser negativo.");
         }
     }
 

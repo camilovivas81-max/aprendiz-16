@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.client.ExpectedCount;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
@@ -16,6 +17,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
@@ -23,6 +25,9 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class SimuladorUtilidadesTest {
+
+    private static final String RUTA_PROVEEDOR = "/api/proporciones/calcular";
+    private static final String URL_PROVEEDOR = "http://localhost:8090" + RUTA_PROVEEDOR;
 
     private MockRestServiceServer mockServer;
     private SimuladorUtilidadesService service;
@@ -35,9 +40,17 @@ class SimuladorUtilidadesTest {
         service = new SimuladorUtilidadesService(client);
     }
 
+    private UtilidadRequest solicitudValida() {
+        UtilidadRequest request = new UtilidadRequest();
+        request.setRutaProveedor(RUTA_PROVEEDOR);
+        request.setValores(List.of(new BigDecimal("10"), new BigDecimal("20"), new BigDecimal("30")));
+        request.setObjetivo(new BigDecimal("60"));
+        return request;
+    }
+
     @Test
     void simular_casoExitoso_retornaRespuestaCompleta() {
-        mockServer.expect(requestTo("http://localhost:8090/api/proporciones/calcular"))
+        mockServer.expect(ExpectedCount.once(), requestTo(URL_PROVEEDOR))
                 .andExpect(method(HttpMethod.POST))
                 .andRespond(withSuccess("""
                         {
@@ -47,20 +60,20 @@ class SimuladorUtilidadesTest {
                         }
                         """, MediaType.APPLICATION_JSON));
 
-        UtilidadRequest request = new UtilidadRequest();
-        request.setRutaProveedor("/api/proporciones/calcular");
-        request.setValores(List.of(new BigDecimal("10"), new BigDecimal("20"), new BigDecimal("30")));
-        request.setObjetivo(new BigDecimal("60"));
+        UtilidadResponse response = service.ejecutarSimulacion(solicitudValida());
 
-        UtilidadResponse response = service.ejecutarSimulacion(request);
+        assertNotNull(response);
         assertEquals("OK", response.getEstado());
         assertEquals(0, new BigDecimal("60.00").compareTo(response.getResultado()));
         mockServer.verify();
     }
 
     @Test
-    void simular_datosInvalidos_lanzaExcepcionSinLlamarProveedor() {
+    void simular_datosInvalidos_lanzaSolicitudInvalidaSinLlamarProveedor() {
+        mockServer.expect(ExpectedCount.never(), requestTo(URL_PROVEEDOR));
+
         UtilidadRequest request = new UtilidadRequest();
+        request.setRutaProveedor(RUTA_PROVEEDOR);
         request.setValores(List.of());
 
         assertThrows(SimuladorUtilidadesService.SolicitudInvalidaException.class,
@@ -69,30 +82,24 @@ class SimuladorUtilidadesTest {
     }
 
     @Test
-    void simular_proveedorResponde400_propagaErrorCliente() {
-        mockServer.expect(requestTo("http://localhost:8090/api/proporciones/calcular"))
+    void simular_proveedorResponde400_lanzaRechazoDatosRechazados() {
+        mockServer.expect(ExpectedCount.once(), requestTo(URL_PROVEEDOR))
                 .andExpect(method(HttpMethod.POST))
                 .andRespond(withStatus(HttpStatus.BAD_REQUEST)
                         .contentType(MediaType.APPLICATION_JSON)
                         .body("{\"codigo\":\"DATOS_INVALIDOS\",\"mensaje\":\"Datos rechazados por proveedor\"}"));
 
-        UtilidadRequest request = new UtilidadRequest();
-        request.setValores(List.of(new BigDecimal("10")));
-
-        assertThrows(Exception.class, () -> service.ejecutarSimulacion(request));
+        assertThrows(Exception.class, () -> service.ejecutarSimulacion(solicitudValida()));
         mockServer.verify();
     }
 
     @Test
-    void simular_proveedorResponde500_lanzaErrorProveedor() {
-        mockServer.expect(requestTo("http://localhost:8090/api/proporciones/calcular"))
+    void simular_proveedorResponde500_lanzaProveedorNoDisponible() {
+        mockServer.expect(ExpectedCount.once(), requestTo(URL_PROVEEDOR))
                 .andExpect(method(HttpMethod.POST))
                 .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
 
-        UtilidadRequest request = new UtilidadRequest();
-        request.setValores(List.of(new BigDecimal("10")));
-
-        assertThrows(Exception.class, () -> service.ejecutarSimulacion(request));
+        assertThrows(Exception.class, () -> service.ejecutarSimulacion(solicitudValida()));
         mockServer.verify();
     }
 }

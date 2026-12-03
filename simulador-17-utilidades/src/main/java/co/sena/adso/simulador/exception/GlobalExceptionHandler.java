@@ -13,11 +13,21 @@ import org.springframework.web.client.RestClientResponseException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler({SolicitudInvalidaException.class, HttpMessageNotReadableException.class})
-    public ResponseEntity<ErrorSimuladorResponse> handleBadRequest(Exception ex) {
+    @ExceptionHandler(SolicitudInvalidaException.class)
+    public ResponseEntity<ErrorSimuladorResponse> handleSolicitudInvalida(SolicitudInvalidaException ex) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorSimuladorResponse("SOLICITUD_INVALIDA", ex.getMessage()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorSimuladorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorSimuladorResponse(
+                        "SOLICITUD_INVALIDA",
+                        "El cuerpo de la solicitud no tiene un formato JSON valido."
+                ));
     }
 
     @ExceptionHandler(RestClientResponseException.class)
@@ -26,7 +36,7 @@ public class GlobalExceptionHandler {
             String detalle = ex.getResponseBodyAsString();
             String mensaje = (detalle == null || detalle.isBlank())
                     ? "El proveedor rechazo los datos enviados."
-                    : detalle;
+                    : detalle.trim();
             return ResponseEntity
                     .status(HttpStatus.UNPROCESSABLE_ENTITY)
                     .body(new ErrorSimuladorResponse("DATOS_RECHAZADOS", mensaje));
@@ -47,6 +57,16 @@ public class GlobalExceptionHandler {
                 .body(new ErrorSimuladorResponse(
                         "PROVEEDOR_NO_DISPONIBLE",
                         "No se obtuvo respuesta del proveedor o se excedio el tiempo de espera de 2 segundos."
+                ));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorSimuladorResponse> handleUnexpectedError(Exception ex) {
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(new ErrorSimuladorResponse(
+                        "PROVEEDOR_NO_DISPONIBLE",
+                        "Error interno al comunicarse con el proveedor."
                 ));
     }
 }

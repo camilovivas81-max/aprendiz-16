@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/utilidades")
+@RequestMapping("/api/simulador")
 public class SimuladorUtilidadesController {
 
     private final SimuladorUtilidadesService service;
@@ -19,8 +19,8 @@ public class SimuladorUtilidadesController {
         this.service = service;
     }
 
-    @PostMapping("/simular")
-    public ResponseEntity<UtilidadResponse> simular(@RequestBody UtilidadRequest request) {
+    @PostMapping("/ejecutar")
+    public ResponseEntity<UtilidadResponse> ejecutar(@RequestBody UtilidadRequest request) {
         return ResponseEntity.ok(service.ejecutarSimulacion(request));
     }
 }
