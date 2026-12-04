@@ -10,10 +10,14 @@
         <module name="servicio" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="servicio (1)" target="17" />
+    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="servicio" options="-parameters" />
+      <module name="servicio (1)" options="-parameters" />
       <module name="simulador-17-utilidades" options="-parameters" />
     </option>
   </component>
