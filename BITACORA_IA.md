@@ -27,11 +27,11 @@
 - **En el servicio:** se probó cambiar temporalmente el modo de redondeo para verificar que una prueba fallara al esperar el redondeo del contrato, y luego se revirtió el cambio dejando todas las pruebas en verde.
 - **En el simulador (`simulador-17-utilidades`):** se validaron las pruebas unitarias (`4` pruebas pasando: caso exitoso, validación `400` sin llamar al proveedor, rechazo `422` cuando el proveedor responde `400` y falla/timeout `503` cuando el proveedor falla o supera el tiempo de espera) y se comprobó la detección de cambios en el comportamiento esperado, revirtiendo el cambio antes del cierre.
 
-## 6. Integración con el compañero (fecha, dirección, resultado, problemas)
+# 6. Integración con el compañero (fecha, dirección, resultado, problemas)
 - **Fecha:** 2026-12-04
-- **Dirección del proveedor:** http://localhost:8080
-- **Resultado:** Exitosa (200 OK) en la integración simulador-17-utilidades (8081) con servicio-17-proporciones (8080).
-- **Problemas encontrados y solución:** Puertos ocupados y PID 0 filtrados en PowerShell; ejecución desde directorio del proyecto corregida; archivo .swp eliminado; alineación de ruta/contrato y captura guardada en CAPTURAS_POST.
+- **Dirección del proveedor:** http://10.119.88.233:8081
+- **Resultado:** Exitosa (200 OK) en la integración simulador-17-utilidades (8082) con servicio-17-proporciones (8081).
+- **Problemas encontrados y solución:** Puertos 8081 y 8082 ocupados y cierre del trabajo por lotes en PowerShell; ejecución desde consola y nombre de clase/paquete en `SimuladorUtilidadesController` corregidos; alineación de campos (`total`, `valores`, `aportes`, `partes`) ante el `400 SOLICITUD_INVALIDA` y captura guardada en CAPTURAS_POST.
 
 ## 7. Reflexión: ¿qué haría distinto la próxima vez?
 - Leer y contrastar el contrato completo antes de codificar, guardar siempre los archivos en UTF-8 sin BOM desde el inicio, mantener limpio el árbol de trabajo antes de `git pull --rebase` / `git push` y verificar la integración en red con tiempo suficiente.

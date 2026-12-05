@@ -6,9 +6,12 @@ import co.sena.adso.simulador.dto.UtilidadResponse;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class SimuladorUtilidadesService {
+
+    private static final String RUTA_PROVEEDOR_POR_DEFECTO = "/api/proporciones";
 
     private final ProveedorClient proveedorClient;
 
@@ -18,7 +21,12 @@ public class SimuladorUtilidadesService {
 
     public UtilidadResponse ejecutarSimulacion(UtilidadRequest request) {
         validarSolicitud(request);
-        return proveedorClient.consultarProveedor(request.getRutaProveedor(), request);
+
+        String ruta = (request.getRutaProveedor() == null || request.getRutaProveedor().isBlank())
+                ? RUTA_PROVEEDOR_POR_DEFECTO
+                : request.getRutaProveedor().trim();
+
+        return proveedorClient.consultarProveedor(ruta, request);
     }
 
     private void validarSolicitud(UtilidadRequest request) {
@@ -27,19 +35,21 @@ public class SimuladorUtilidadesService {
         }
         if (request.getRutaProveedor() != null
                 && !request.getRutaProveedor().isBlank()
-                && !request.getRutaProveedor().startsWith("/")) {
+                && !request.getRutaProveedor().trim().startsWith("/")) {
             throw new SolicitudInvalidaException("La ruta del proveedor debe iniciar con '/'.");
         }
-        if (request.getValores() == null || request.getValores().isEmpty()) {
-            throw new SolicitudInvalidaException("La lista de valores es obligatoria y no puede estar vacia.");
+        List<BigDecimal> valoresEfectivos = request.getValores();
+        if (valoresEfectivos == null || valoresEfectivos.isEmpty()) {
+            throw new SolicitudInvalidaException("La lista de valores (o aportes) es obligatoria y no puede estar vacia.");
         }
-        for (BigDecimal valor : request.getValores()) {
+        for (BigDecimal valor : valoresEfectivos) {
             if (valor == null) {
                 throw new SolicitudInvalidaException("Ningun valor de la lista puede ser nulo.");
             }
         }
-        if (request.getObjetivo() != null && request.getObjetivo().compareTo(BigDecimal.ZERO) < 0) {
-            throw new SolicitudInvalidaException("El objetivo no puede ser negativo.");
+        BigDecimal objetivoEfectivo = request.getObjetivo();
+        if (objetivoEfectivo != null && objetivoEfectivo.compareTo(BigDecimal.ZERO) < 0) {
+            throw new SolicitudInvalidaException("El objetivo o utilidad no puede ser negativo.");
         }
     }
 

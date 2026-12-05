@@ -7,10 +7,11 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="simulador-17-utilidades" />
-        <module name="servicio" />
+        <module name="simulador-17-utilidades (1)" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
+      <module name="servicio" target="17" />
       <module name="servicio (1)" target="17" />
     </bytecodeTargetLevel>
   </component>
@@ -19,6 +20,7 @@
       <module name="servicio" options="-parameters" />
       <module name="servicio (1)" options="-parameters" />
       <module name="simulador-17-utilidades" options="-parameters" />
+      <module name="simulador-17-utilidades (1)" options="-parameters" />
     </option>
   </component>
 </project>

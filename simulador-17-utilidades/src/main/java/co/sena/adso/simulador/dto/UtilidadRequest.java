@@ -1,7 +1,11 @@
 package co.sena.adso.simulador.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class UtilidadRequest {
 
@@ -9,8 +13,10 @@ public class UtilidadRequest {
     private List<BigDecimal> valores;
     private BigDecimal objetivo;
 
-    public UtilidadRequest() {
-    }
+    @JsonAlias({"utilidad", "montoTotal"})
+    private BigDecimal utilidad;
+
+    private Map<String, BigDecimal> aportes;
 
     public String getRutaProveedor() {
         return rutaProveedor;
@@ -21,6 +27,12 @@ public class UtilidadRequest {
     }
 
     public List<BigDecimal> getValores() {
+        if (valores != null && !valores.isEmpty()) {
+            return valores;
+        }
+        if (aportes != null && !aportes.isEmpty()) {
+            return new ArrayList<>(aportes.values());
+        }
         return valores;
     }
 
@@ -29,10 +41,29 @@ public class UtilidadRequest {
     }
 
     public BigDecimal getObjetivo() {
-        return objetivo;
+        if (objetivo != null) {
+            return objetivo;
+        }
+        return utilidad;
     }
 
     public void setObjetivo(BigDecimal objetivo) {
         this.objetivo = objetivo;
+    }
+
+    public BigDecimal getUtilidad() {
+        return utilidad;
+    }
+
+    public void setUtilidad(BigDecimal utilidad) {
+        this.utilidad = utilidad;
+    }
+
+    public Map<String, BigDecimal> getAportes() {
+        return aportes;
+    }
+
+    public void setAportes(Map<String, BigDecimal> aportes) {
+        this.aportes = aportes;
     }
 }
